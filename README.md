@@ -20,7 +20,7 @@ Implementation reference for agents can be found here: https://www.unicorn.studi
 Add the script tag to the `<head>` of your page
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v2.6.1/dist/unicornStudio.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v2.6.2/dist/unicornStudio.umd.js"></script>
 ```
 
 or import into your component
@@ -490,6 +490,13 @@ Coming from `unicornstudio-react`? Change the import to `unicornstudio/react` or
 If you use the SDK directly, import it only in client code, such as inside `useEffect`. It reads `window` when it loads, so a server render fails.
 
 # Changelog
+
+## 2.6.2
+
+- Lower idle CPU/GPU usage: Automatically pauses the render loop when scenes have no dynamic layers, and cleanly resumes when animations or mouse tracking are enabled via runtime APIs or breakpoints.
+- Static scene & resize fixes: Fixes blank frames after resizing static scenes or finishing appear animations, and preserves pass downsampling on resize.
+- Privacy browser text fix: Decodes/encodes font metrics and text data textures directly as PNGs without 2D canvas readback, preventing Brave Shields / canvas farbling from corrupting GPU text.
+- Text & WebGL reliability: Fixes GPU text layout re-uploads, font weight fallbacks, anchor point variable normalization, and cross-origin texture error recovery.
 
 ## 2.6.1
 

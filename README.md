@@ -10,7 +10,7 @@ Implementation reference for agents can be found here: https://www.unicorn.studi
 - Give each scene container a real width and height before it initializes.
 - Boolean `data-us-*` attributes need the value `"true"`. Any non-empty value turns them on, including `"false"`, and a bare attribute like `data-us-lazyload` is ignored. To turn one off, leave it out. `data-us-controls` is the exception and works bare.
 - The SDK reads `window` when it loads. In SSR frameworks like Next.js, load it on the client only, or use the official [`unicornstudio`](https://www.npmjs.com/package/unicornstudio) npm package, which is safe to import during a server render.
-- Control a scene with presets and variables first. Use `setProp()` and `setTexture()` only when no variable exists.
+- Control a scene with variants and variables first. Use `setProp()` and `setTexture()` only when no variable exists.
 - The SDK already handles the render loop, pausing offscreen scenes, resizing, tab visibility, mouse tracking and WebGL context limits. Don't add IntersectionObservers, render loops, resize observers or destroy/recreate logic for any of these.
 - Don't fetch project JSON yourself or recreate a scene to change a value.
 - Need a ready-made visual? Start from the example catalog: https://www.unicorn.studio/llm-example-projects.json
@@ -158,7 +158,7 @@ Inline embeds use `data-us-[param]` attributes. Dynamic scenes pass the same val
 - `data-us-alttext`: SEO text placed inside the canvas.
 - `data-us-arialabel`: accessibility label applied to the canvas.
 - `data-us-vars`: JSON object of initial variable values.
-- `data-us-preset`: initial preset name or ID.
+- `data-us-variant`: initial variant name or ID.
 - `data-us-controls`: shows the built-in runtime controls panel.
 
 The container element must have defined width and height. Scenes use the container dimensions when they initialize.
@@ -167,7 +167,7 @@ The container element must have defined width and height. Scenes use the contain
 
 The safest runtime control path is:
 
-0. Use `scene.setPreset()` when an authored preset matches the state you want.
+0. Use `scene.setVariant()` when an authored variant matches the state you want.
 1. Use `scene.setVariable()` when the scene exposes an authored variable.
 2. Inspect `scene.getVariableManifest()` before guessing variable names or types.
 3. Inspect `scene.getLayers()` before using direct layer controls.
@@ -221,15 +221,15 @@ scene.setVariable("position", { type: "Vec2", x: 0.5, y: 0.35 });
 scene.setVariable("direction", { type: "Vec3", x: 0.2, y: 0.8, z: 0.1 });
 ```
 
-### Presets
+### Variants
 
-Presets are named snapshots of variable values. They let a creator publish curated looks like `Brand Dark`, `Brand Light`, or `High Contrast` without asking a host page to set every variable by hand.
+Variants are named snapshots of variable values. They let a creator publish curated looks like `Brand Dark`, `Brand Light`, or `High Contrast` without asking a host page to set every variable by hand.
 
-Use presets when you want to expose known scene states, theme variants, campaign variants, or content sets. Use individual variables when the host page needs fine-grained control after a preset has been applied.
+Use variants when you want to expose known scene states, themes, campaigns, or content sets. Use individual variables when the host page needs fine-grained control after a variant has been applied.
 
-Create presets from the Variables panel in the editor. A preset stores the current values for published variables, and it is included with the scene the next time you publish.
+Create variants from the Variables panel in the editor. A variant stores the current values for published variables, and it is included with the scene the next time you publish.
 
-The built-in runtime controls panel shows a preset dropdown automatically when the published scene includes presets:
+The built-in runtime controls panel shows a variant dropdown automatically when the published scene includes variants:
 
 ```html
 <div
@@ -238,77 +238,79 @@ The built-in runtime controls panel shows a preset dropdown automatically when t
 ></div>
 ```
 
-The dropdown applies presets with `scene.setPreset()` and then updates the visible variable controls to match the selected values.
+The dropdown applies variants with `scene.setVariant()` and then updates the visible variable controls to match the selected values.
 
-#### Set an initial preset
+#### Set an initial variant
 
-Use `data-us-preset` for declarative embeds:
+Use `data-us-variant` for declarative embeds:
 
 ```html
 <div
   data-us-project="YOUR_PROJECT_EMBED_ID"
-  data-us-preset="Brand Dark"
+  data-us-variant="Brand Dark"
 ></div>
 ```
 
-If you create scenes in JavaScript, pass `initialPreset` to `UnicornStudio.addScene()`.
+If you create scenes in JavaScript, pass `initialVariant` to `UnicornStudio.addScene()`.
 
 ```js
 const scene = await UnicornStudio.addScene({
   projectId: "YOUR_PROJECT_EMBED_ID",
   element: document.querySelector("#unicorn"),
-  initialPreset: "Brand Dark",
+  initialVariant: "Brand Dark",
 });
 ```
 
-You can also apply a preset to all published scenes on a page using the `preset` query parameter:
+You can also apply a variant to all published scenes on a page using the `variant` query parameter:
 
 ```text
-https://example.com/page?preset=Brand%20Dark
+https://example.com/page?variant=Brand%20Dark
 ```
 
-Initial preset precedence is:
+Initial variant precedence is:
 
 ```text
-initialPreset -> data-us-preset -> ?preset=
+initialVariant -> data-us-variant -> ?variant=
 ```
 
-Presets apply before `initialVariables` / `data-us-vars`, so explicit variable values can override preset values on load.
+Variants apply before `initialVariables` / `data-us-vars`, so explicit variable values can override variant values on load.
 
 ```html
 <div
   data-us-project="YOUR_PROJECT_EMBED_ID"
-  data-us-preset="Brand Dark"
+  data-us-variant="Brand Dark"
   data-us-vars='{"headline":"Launch Week"}'
 ></div>
 ```
 
-In this example, the scene starts from the `Brand Dark` preset, then overrides only the `headline` variable.
+In this example, the scene starts from the `Brand Dark` variant, then overrides only the `headline` variable.
 
-#### Use presets at runtime
+#### Use variants at runtime
 
-At runtime, use the scene preset APIs:
+At runtime, use the scene variant APIs:
 
 ```js
-const presets = scene.getPresets();
-const preset = scene.getPreset("Brand Dark");
+const variants = scene.getVariants();
+const variant = scene.getVariant("Brand Dark");
 
-if (preset) {
-  scene.setPreset(preset.id);
+if (variant) {
+  scene.setVariant(variant.id);
 }
 ```
 
-Preset lookup accepts the published preset name or preset id. Preset names are friendlier for hand-authored integrations; ids are better when building a UI from `scene.getPresets()`.
+Variant lookup accepts the published variant name or variant id. Variant names are friendlier for hand-authored integrations; ids are better when building a UI from `scene.getVariants()`.
 
-You can still override individual values after applying a preset:
+You can still override individual values after applying a variant:
 
 ```js
-scene.setPreset("Brand Dark");
+scene.setVariant("Brand Dark");
 scene.setVariable("headline", "Launch Week");
 scene.setVariable("accentColor", "#ff4fd8");
 ```
 
-`scene.setPreset()` updates the scene immediately, returns the scene instance, and notifies `scene.onVariableChange()` listeners for each variable changed by the preset.
+`scene.setVariant()` updates the scene immediately, returns the scene instance, and notifies `scene.onVariableChange()` listeners for each variable changed by the variant.
+
+Variants were previously called presets. The old names (`setPreset()`, `getPreset()`, `getPresets()`, `initialPreset`, `data-us-preset`, and `?preset=`) still work as aliases.
 
 ### Inspecting layers
 
@@ -406,7 +408,7 @@ Common `addScene()` options:
 - `element` or `elementId`
 - `projectId` or `filePath`
 - `initialVariables`
-- `initialPreset`
+- `initialVariant`
 - `fps`
 - `scale`
 - `dpi`
@@ -436,9 +438,9 @@ scene.getVariableDefinitions();
 scene.getVariableManifest();
 scene.onVariableChange(callback);
 
-scene.getPresets();
-scene.getPreset(nameOrId);
-scene.setPreset(nameOrId);
+scene.getVariants();
+scene.getVariant(nameOrId);
+scene.setVariant(nameOrId);
 
 scene.setProp(layerIdOrName, prop, value);
 scene.setTexture(layerIdOrName, samplerName, value);

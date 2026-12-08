@@ -20,7 +20,7 @@ Implementation reference for agents can be found here: https://www.unicorn.studi
 Add the script tag to the `<head>` of your page
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v2.6.2/dist/unicornStudio.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v2.6.3/dist/unicornStudio.umd.js"></script>
 ```
 
 or import into your component
@@ -492,6 +492,14 @@ Coming from `unicornstudio-react`? Change the import to `unicornstudio/react` or
 If you use the SDK directly, import it only in client code, such as inside `useEffect`. It reads `window` when it loads, so a server render fails.
 
 # Changelog
+
+## 2.6.3
+
+- Added textAlign variable support ('left' | 'center' | 'right') and alignment toggle in runtime controls.
+- Fixed variant switching to reset omitted scene variables to defaults while preserving shared project variables.
+- Fixed scenes going blank during resize/breakpoint changes while responsive assets load.
+- Added <img> fallback for GPU text PNG decoding when fetch/DecompressionStream fails.
+- Fixed WebGL texture cleanup and evicted bitmap cache retries in curtains-lite.
 
 ## 2.6.2
 

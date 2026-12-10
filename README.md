@@ -20,7 +20,7 @@ Implementation reference for agents can be found here: https://www.unicorn.studi
 Add the script tag to the `<head>` of your page
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v2.6.3/dist/unicornStudio.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v2.6.4/dist/unicornStudio.umd.js"></script>
 ```
 
 or import into your component
@@ -492,6 +492,14 @@ Coming from `unicornstudio-react`? Change the import to `unicornstudio/react` or
 If you use the SDK directly, import it only in client code, such as inside `useEffect`. It reads `window` when it loads, so a server render fails.
 
 # Changelog
+
+## 2.6.4
+
+- Added full runtime support for image maps (`uDepthMap`, `uNormalMap`, `uBumpMap`, `uAlbedoMap`, `uRoughnessMap`) with graceful fallbacks when a map fails to load, plus mouse tracking for image depth/light and custom treatments (`uMousePos`).
+- Hardened runtime variable & texture overrides: switching variants now restores omitted defaults cleanly, concurrent image/video texture loads ignore stale responses, and breakpoint changes preserve active runtime overrides.
+- Fixed WebGL stability issues in `curtains-lite` and `model-renderer`: safe texture replacement after copy, framebuffer cache tracking on delete, video load error cleanup, and light state reset on model re-init.
+- Improved mobile lazy-loading and WebGL context budgeting by deferring prewarm of distant offscreen scenes until scroll brings them closer.
+- Fixed trailing empty-line wrapping in GPU text layout and modularized the runtime + `model-renderer` internals.
 
 ## 2.6.3
 

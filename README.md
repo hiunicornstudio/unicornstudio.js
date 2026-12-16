@@ -20,7 +20,7 @@ Implementation reference for agents can be found here: https://www.unicorn.studi
 Add the script tag to the `<head>` of your page
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v2.6.4/dist/unicornStudio.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v2.6.5/dist/unicornStudio.umd.js"></script>
 ```
 
 or import into your component
@@ -492,6 +492,13 @@ Coming from `unicornstudio-react`? Change the import to `unicornstudio/react` or
 If you use the SDK directly, import it only in client code, such as inside `useEffect`. It reads `window` when it loads, so a server render fails.
 
 # Changelog
+
+## v2.6.5
+
+- Faster loading & smoother scrolling: Deduplicates and caches embed JSON fetches, continues prewarming approaching lazy scenes during active scroll, reduces forced reflows on init, and defers offscreen shader work on mobile initial load.
+- Better text links & HTML overlays: Keeps clickable text links (href) and HTML text nodes synced across breakpoints, visibility, and animations, normalizes bare domains to https://, and skips redundant webfont loads for GPU text.
+- WebGL & media stability: Gracefully handles failed WebGL context creation, stops per-frame SecurityError loops on cross-origin videos, and cleans up async textures if a scene is destroyed mid-load.
+- Variable & paused-render fixes: Normalizes 3-digit hex and Vec3 color variables, fixes numeric validation bounds, and syncs mouse updates during manual renderFrame() calls on paused scenes.
 
 ## 2.6.4
 

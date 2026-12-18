@@ -20,7 +20,7 @@ Implementation reference for agents can be found here: https://www.unicorn.studi
 Add the script tag to the `<head>` of your page
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v2.6.5/dist/unicornStudio.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v65/dist/unicornStudio.umd.js"></script>
 ```
 
 or import into your component
@@ -492,6 +492,12 @@ Coming from `unicornstudio-react`? Change the import to `unicornstudio/react` or
 If you use the SDK directly, import it only in client code, such as inside `useEffect`. It reads `window` when it loads, so a server render fails.
 
 # Changelog
+
+## 2.6.6
+- Added hardware instanced rendering (`instanceCount`) across WebGL2 and WebGPU for high-count particle and sprite effects.
+- Added per-pass additive blending (`blendFunc: 'additive'`) and HDR `half-float` blended render targets (`EXT_color_buffer_half_float`).
+- Fixed previous-frame cache texture format matching on WebGPU when caching an upstream input target from a `half-float` pass.
+- Fixed DOM text fallback visibility for hidden flattened groups and hidden parent groups.
 
 ## v2.6.5
 
